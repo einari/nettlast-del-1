@@ -1,0 +1,55 @@
+{
+  "name": "Nettlast – AI-dagen (Java 25 + Maven)",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/java:1": {
+      "version": "25",
+      "jdkDistro": "tem",
+      "installMaven": "true",
+      "mavenVersion": "latest",
+      "installGradle": "false"
+    },
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "hostRequirements": {
+    "cpus": 2,
+    "memory": "4gb"
+  },
+  "forwardPorts": [8080],
+  "portsAttributes": {
+    "8080": {
+      "label": "Nettlast API",
+      "onAutoForward": "notify"
+    }
+  },
+  "mounts": [
+    "source=nettlast-m2-cache,target=/home/vscode/.m2,type=volume"
+  ],
+  "onCreateCommand": "sudo chown -R vscode:vscode /home/vscode/.m2",
+  "postCreateCommand": "mvn -B -q -DskipTests dependency:go-offline || true",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "GitHub.copilot",
+        "GitHub.copilot-chat",
+        "vscjava.vscode-java-pack",
+        "vmware.vscode-boot-dev-pack",
+        "humao.rest-client",
+        "eamodio.gitlens"
+      ],
+      "settings": {
+        "java.configuration.updateBuildConfiguration": "automatic",
+        "java.jdt.ls.java.home": "/usr/local/sdkman/candidates/java/current",
+        "java.compile.nullAnalysis.mode": "disabled",
+        "maven.executable.preferMavenWrapper": false,
+        "editor.formatOnSave": true,
+        "files.autoSave": "afterDelay",
+        "git.autofetch": true,
+        "git.confirmSync": false,
+        "github.copilot.chat.agent.thinkingTool": true,
+        "chat.agent.enabled": true,
+        "terminal.integrated.defaultProfile.linux": "bash"
+      }
+    }
+  }
+}

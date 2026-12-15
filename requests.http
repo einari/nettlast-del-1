@@ -1,0 +1,17 @@
+### Registrer en måling (IntelliJ HTTP Client eller VS Code REST Client)
+POST http://localhost:8080/api/malinger
+Content-Type: application/json
+
+{ "omrade": "NO1", "tidspunkt": "2026-01-15T08:00:00Z", "lastMW": 8400 }
+
+### Snittlast i en periode
+GET http://localhost:8080/api/omrader/NO1/snitt?fra=2026-01-15T00:00:00Z&til=2026-01-16T00:00:00Z
+
+### Topplast
+GET http://localhost:8080/api/omrader/NO1/topplast
+
+### Områder med høy last
+GET http://localhost:8080/api/varsler
+
+### Rapport
+GET http://localhost:8080/api/rapport
