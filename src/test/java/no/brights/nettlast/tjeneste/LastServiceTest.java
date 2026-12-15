@@ -32,6 +32,20 @@ class LastServiceTest {
     }
 
     @Test
+    void snittlast_tar_med_maling_akkurat_ved_fra() {
+        lastService.registrer(new Maling(Prisomrade.NO1, KL_08, 5_000));
+
+        assertThat(lastService.snittlast(Prisomrade.NO1, KL_08, KL_10)).contains(5_000.0);
+    }
+
+    @Test
+    void snittlast_utelater_maling_akkurat_ved_til() {
+        lastService.registrer(new Maling(Prisomrade.NO1, KL_10, 5_000));
+
+        assertThat(lastService.snittlast(Prisomrade.NO1, KL_08, KL_10)).isEmpty();
+    }
+
+    @Test
     void topplast_er_den_hoyeste_malingen() {
         lastService.registrer(new Maling(Prisomrade.NO3, KL_08, 3_100));
         lastService.registrer(new Maling(Prisomrade.NO3, KL_09, 4_200));
@@ -40,5 +54,19 @@ class LastServiceTest {
         assertThat(lastService.topplast(Prisomrade.NO3))
                 .map(Maling::lastMW)
                 .contains(4_200.0);
+    }
+
+    @Test
+    void omrade_over_varselgrensen_gir_varsel() {
+        lastService.registrer(new Maling(Prisomrade.NO4, KL_08, 2_800));   // 93 % av 3 000
+
+        assertThat(lastService.omraderMedHoyLast()).containsExactly(Prisomrade.NO4);
+    }
+
+    @Test
+    void omrade_under_varselgrensen_gir_ikke_varsel() {
+        lastService.registrer(new Maling(Prisomrade.NO4, KL_08, 2_600));   // 87 % av 3 000
+
+        assertThat(lastService.omraderMedHoyLast()).isEmpty();
     }
 }

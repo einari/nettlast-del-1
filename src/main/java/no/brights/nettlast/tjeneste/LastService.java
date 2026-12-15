@@ -1,6 +1,7 @@
 package no.brights.nettlast.tjeneste;
 
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -31,7 +32,7 @@ public class LastService {
      */
     public Optional<Double> snittlast(Prisomrade omrade, Instant fra, Instant til) {
         List<Maling> iPerioden = repository.forOmrade(omrade).stream()
-                .filter(m -> m.tidspunkt().isAfter(fra) && m.tidspunkt().isBefore(til))
+                .filter(m -> !m.tidspunkt().isBefore(fra) && m.tidspunkt().isBefore(til))
                 .toList();
 
         if (iPerioden.isEmpty()) {
@@ -45,18 +46,22 @@ public class LastService {
      */
     public Optional<Maling> topplast(Prisomrade omrade) {
         return repository.forOmrade(omrade).stream()
-                .min(Comparator.comparingDouble(Maling::lastMW));
+                .max(Comparator.comparingDouble(Maling::lastMW));
     }
 
     /**
      * Områder der den siste målingen er på eller over varselgrensen.
      */
     public List<Prisomrade> omraderMedHoyLast() {
-        return java.util.Arrays.stream(Prisomrade.values())
+        return Arrays.stream(Prisomrade.values())
                 .filter(omrade -> sisteMaling(omrade)
-                        .map(m -> (int) m.lastMW() / omrade.kapasitetMW() * 100 >= VARSELGRENSE_PROSENT)
+                        .map(m -> prosentAvKapasitet(m, omrade) >= VARSELGRENSE_PROSENT)
                         .orElse(false))
                 .toList();
+    }
+
+    private static double prosentAvKapasitet(Maling maling, Prisomrade omrade) {
+        return maling.lastMW() / omrade.kapasitetMW() * 100;
     }
 
     private Optional<Maling> sisteMaling(Prisomrade omrade) {
