@@ -10,6 +10,9 @@ GET http://localhost:8080/api/omrader/NO1/snitt?fra=2026-01-15T00:00:00Z&til=202
 ### Topplast
 GET http://localhost:8080/api/omrader/NO1/topplast
 
+### Belastning nå
+GET http://localhost:8080/api/omrader/NO1/belastning
+
 ### Områder med høy last
 GET http://localhost:8080/api/varsler
 

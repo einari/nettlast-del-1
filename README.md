@@ -47,6 +47,7 @@ curl localhost:8080/api/rapport
 | `POST` | `/api/malinger` | 201 — registrerer en måling |
 | `GET` | `/api/omrader/{omrade}/snitt?fra=…&til=…` | snittlast i perioden (`fra` inkludert, `til` ikke) |
 | `GET` | `/api/omrader/{omrade}/topplast` | den høyeste målingen |
+| `GET` | `/api/omrader/{omrade}/belastning` | siste måling, kapasitet og prosent (404 uten målinger) |
 | `GET` | `/api/varsler` | områder der siste måling er ≥ 90 % av kapasiteten |
 | `GET` | `/api/rapport` | tekstrapport for alle områder |
 

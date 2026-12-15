@@ -60,6 +60,17 @@ public class LastService {
                 .toList();
     }
 
+    /**
+     * Siste måling sett mot kapasiteten, med prosent avrundet til én desimal.
+     */
+    public Optional<Belastning> belastning(Prisomrade omrade) {
+        return sisteMaling(omrade).map(m -> new Belastning(
+                omrade,
+                m,
+                omrade.kapasitetMW(),
+                Math.round(prosentAvKapasitet(m, omrade) * 10) / 10.0));
+    }
+
     private static double prosentAvKapasitet(Maling maling, Prisomrade omrade) {
         return maling.lastMW() / omrade.kapasitetMW() * 100;
     }

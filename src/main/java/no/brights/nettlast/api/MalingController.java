@@ -6,6 +6,7 @@ import java.util.List;
 import jakarta.validation.Valid;
 import no.brights.nettlast.domene.Maling;
 import no.brights.nettlast.domene.Prisomrade;
+import no.brights.nettlast.tjeneste.Belastning;
 import no.brights.nettlast.tjeneste.LastService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -44,6 +45,11 @@ public class MalingController {
     @GetMapping("/omrader/{omrade}/topplast")
     public ResponseEntity<Maling> topplast(@PathVariable Prisomrade omrade) {
         return ResponseEntity.of(lastService.topplast(omrade));
+    }
+
+    @GetMapping("/omrader/{omrade}/belastning")
+    public ResponseEntity<Belastning> belastning(@PathVariable Prisomrade omrade) {
+        return ResponseEntity.of(lastService.belastning(omrade));
     }
 
     @GetMapping("/varsler")
