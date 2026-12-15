@@ -1,6 +1,7 @@
 package no.brights.nettlast.rapport;
 
 import java.util.ArrayList;
+import java.util.DoubleSummaryStatistics;
 import java.util.List;
 
 import no.brights.nettlast.domene.Maling;
@@ -10,68 +11,57 @@ import org.springframework.stereotype.Component;
 
 /**
  * Lager en tekstrapport over lasten i alle prisområder.
- *
- * Skrevet i en fart for en demo for to år siden. "Den virker, ikke rør den."
  */
 @Component
 public class RapportGenerator {
 
-    private final MalingRepository repo;
+    private final MalingRepository repository;
 
-    public RapportGenerator(MalingRepository repo) {
-        this.repo = repo;
+    public RapportGenerator(MalingRepository repository) {
+        this.repository = repository;
     }
 
     public String lag() {
-        String r = "";
-        r = r + "LASTRAPPORT\n";
-        r = r + "===========\n";
+        StringBuilder rapport = new StringBuilder("LASTRAPPORT\n===========\n");
         List<String> varsler = new ArrayList<>();
-        double totalt = 0;
-        int antall = 0;
-        for (Prisomrade o : Prisomrade.values()) {
-            List<Maling> m = repo.forOmrade(o);
-            if (m.size() == 0) {
-                r = r + o.name() + " (" + o.navn() + "): ingen målinger\n";
-                continue;
-            }
-            double sum = 0;
-            double maks = 0;
-            for (int i = 0; i < m.size(); i++) {
-                sum = sum + m.get(i).lastMW();
-                if (m.get(i).lastMW() > maks) {
-                    maks = m.get(i).lastMW();
-                }
-            }
-            double snitt = sum / m.size();
-            totalt = totalt + sum;
-            antall = antall + m.size();
-            double p = maks / o.kapasitetMW() * 100;
-            String status = "";
-            if (p > 100) {
-                status = "OVERBELASTET";
-                varsler.add(o.name() + " er overbelastet (" + Math.round(p) + "%)");
-            } else if (p > 90) {
-                status = "HØY";
-                varsler.add(o.name() + " har høy last (" + Math.round(p) + "%)");
-            } else if (p > 50) {
-                status = "NORMAL";
-            } else {
-                status = "LAV";
-            }
-            r = r + o.name() + " (" + o.navn() + "): snitt " + Math.round(snitt) + " MW, topp " + Math.round(maks)
-                    + " MW av " + o.kapasitetMW() + " MW [" + status + "]\n";
+        DoubleSummaryStatistics totalt = new DoubleSummaryStatistics();
+
+        for (Prisomrade omrade : Prisomrade.values()) {
+            DoubleSummaryStatistics last = repository.forOmrade(omrade).stream()
+                    .mapToDouble(Maling::lastMW)
+                    .summaryStatistics();
+            rapport.append(linjeFor(omrade, last, varsler));
+            totalt.combine(last);
         }
-        r = r + "-----------\n";
-        if (antall > 0) {
-            r = r + "Totalt snitt: " + Math.round(totalt / antall) + " MW over " + antall + " målinger\n";
+
+        rapport.append("-----------\n");
+        if (totalt.getCount() > 0) {
+            rapport.append("Totalt snitt: %d MW over %d målinger\n".formatted(Math.round(totalt.getAverage()), totalt.getCount()));
         }
-        if (varsler.size() > 0) {
-            r = r + "VARSLER:\n";
-            for (String v : varsler) {
-                r = r + " - " + v + "\n";
-            }
+        if (!varsler.isEmpty()) {
+            rapport.append("VARSLER:\n");
+            varsler.forEach(v -> rapport.append(" - ").append(v).append('\n'));
         }
-        return r;
+        return rapport.toString();
+    }
+
+    private static String linjeFor(Prisomrade omrade, DoubleSummaryStatistics last, List<String> varsler) {
+        String navn = "%s (%s)".formatted(omrade.name(), omrade.navn());
+        if (last.getCount() == 0) {
+            return navn + ": ingen målinger\n";
+        }
+
+        double prosent = last.getMax() / omrade.kapasitetMW() * 100;
+        Status status = Status.for_(prosent);
+        if (status.girVarsel()) {
+            varsler.add(varselFor(omrade, status, prosent));
+        }
+        return "%s: snitt %d MW, topp %d MW av %d MW [%s]\n".formatted(
+                navn, Math.round(last.getAverage()), Math.round(last.getMax()), omrade.kapasitetMW(), status.visning());
+    }
+
+    private static String varselFor(Prisomrade omrade, Status status, double prosent) {
+        String hva = status == Status.OVERBELASTET ? "er overbelastet" : "har høy last";
+        return "%s %s (%d%%)".formatted(omrade.name(), hva, Math.round(prosent));
     }
 }
