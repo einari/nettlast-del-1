@@ -3,6 +3,7 @@ package no.brights.nettlast.api;
 import java.time.Instant;
 import java.util.List;
 
+import jakarta.validation.Valid;
 import no.brights.nettlast.domene.Maling;
 import no.brights.nettlast.domene.Prisomrade;
 import no.brights.nettlast.tjeneste.LastService;
@@ -29,7 +30,7 @@ public class MalingController {
 
     @PostMapping("/malinger")
     @ResponseStatus(HttpStatus.CREATED)
-    public void registrer(@RequestBody NyMaling ny) {
+    public void registrer(@Valid @RequestBody NyMaling ny) {
         lastService.registrer(new Maling(ny.omrade(), ny.tidspunkt(), ny.lastMW()));
     }
 
